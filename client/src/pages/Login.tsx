@@ -16,13 +16,13 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const response = await api.post('/auth/loginUser', formData);
-
     try {
+      const response = await api.post('/auth/loginUser', formData);
       login(response.data.token, response.data.user);
       navigate('/');
-    } catch (error: any) {
-      alert(error.response?.data?.message);
+    } catch (error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      alert(err.response?.data?.message || 'Login failed');
     }
   }
   return (

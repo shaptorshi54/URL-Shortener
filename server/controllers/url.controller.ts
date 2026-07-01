@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { Url } from '../models/url.model';
 import { urlSchema } from '../validations/url.validations'
 import { generateShortCode } from '../utils/generateShortCode';
@@ -6,6 +6,9 @@ import { redis } from '../config/redis';
 
 export const createShortUrl = async (req: Request, res: Response) => {
     try {
+        if (req.body && req.body.originalUrl && typeof req.body.originalUrl === 'string' && !/^https?:\/\//i.test(req.body.originalUrl)) {
+            req.body.originalUrl = `https://${req.body.originalUrl}`;
+        }
         const parsed = urlSchema.safeParse(req.body);
 
         if (!parsed.success) {
@@ -23,7 +26,11 @@ export const createShortUrl = async (req: Request, res: Response) => {
             clicks: 0,
             userId: userId
         })
-        await redis.set(shortCode, originalUrl);
+        try {
+            await redis.set(shortCode, originalUrl);
+        } catch (err) {
+            console.error('[Redis]', err);
+        }
 
         return res.status(200).json({
             message: "Short URL created successfully",
@@ -47,13 +54,22 @@ export const redirect = async (req: Request, res: Response) => {
         if (!url) {
             return res.status(404).json({ message: "Short url not found" })
         }
-        const cachedUrl = await redis.get(shortCode);
+        let cachedUrl = null;
+        try {
+            cachedUrl = await redis.get(shortCode);
+        } catch (err) {
+            console.error('[Redis]', err);
+        }
 
         if (cachedUrl) {
             return res.redirect(cachedUrl);
         }
 
-        await redis.set(shortCode, url.originalUrl);
+        try {
+            await redis.set(shortCode, url.originalUrl);
+        } catch (err) {
+            console.error('[Redis]', err);
+        }
 
         // url.clicks += 1;
         // await url.save();
@@ -100,7 +116,11 @@ export const deleteUrl = async (req: Request, res: Response) => {
 
         await Url.findByIdAndDelete(id);
 
-        await redis.del(url.shortCode);
+        try {
+            await redis.del(url.shortCode);
+        } catch (err) {
+            console.error('[Redis]', err);
+        }
         return res.status(200).json({
             success: true,
             message: "URL deleted successfully"

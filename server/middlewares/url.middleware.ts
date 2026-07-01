@@ -1,4 +1,4 @@
-import {Request,Response,NextFunction} from 'express'
+import type {Request,Response,NextFunction} from 'express'
 import jwt from 'jsonwebtoken'
 
 export const authRequest=(req:Request,res:Response,next:NextFunction)=>{
@@ -16,7 +16,7 @@ export const authRequest=(req:Request,res:Response,next:NextFunction)=>{
             (req as any).user = decoded;
             next();
         } catch (error) {
-            res.status(404).json({message:"Error occurred: ",error});
-            next();
+            res.status(401).json({message:"Invalid or expired token",error});
+            return;
         }
 }

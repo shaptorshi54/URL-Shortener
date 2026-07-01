@@ -1,15 +1,15 @@
-import { Request, Response } from 'express'
+import type { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
-import { registerSchema, loginSchema } from '../validations/auth.validations'
-import { User } from '../models/user.model';
-import { generateToken } from '../utils/generateToken'
+import { registerSchema, loginSchema } from '../validations/auth.validations.js'
+import { User } from '../models/user.model.js';
+import { generateToken } from '../utils/generateToken.js'
 
 export const Register = async (req: Request, res: Response) => {
     try {
         const parsed = registerSchema.safeParse(req.body);
 
         if (!parsed.success) {
-            return res.status(400).json({ message: parsed.error });
+            return res.status(400).json({ message: parsed.error.issues[0]?.message });
         }
         const { name, email, password } = parsed.data;
         const existedUser = await User.findOne({ email });
@@ -52,7 +52,7 @@ export const Login = async (req:Request,res:Response) =>{
         const parsed = loginSchema.safeParse(req.body);
 
         if(!parsed.success){
-            return res.status(400).json({message:parsed.error.issues[0].message});
+            return res.status(400).json({message:parsed.error.issues[0]?.message});
         }
 
         const {email,password} = parsed.data;

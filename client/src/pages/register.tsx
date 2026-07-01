@@ -4,7 +4,7 @@ import { api } from '../api/axios'
 import { useAuth } from '../context/authContext';
 
 
-const register = () => {
+const Register = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
     const [formData, setFormData] = useState({
@@ -23,8 +23,9 @@ const register = () => {
             const response = await api.post('/auth/registerUser', formData);
             login(response.data.token, response.data.user);
             navigate('/');
-        } catch (error: any) {
-            alert(error.response?.data?.message);
+        } catch (error) {
+            const err = error as { response?: { data?: { message?: string } } };
+            alert(err.response?.data?.message || 'Registration failed');
         }
     }
     return (
@@ -61,5 +62,5 @@ const register = () => {
     )
 }
 
-export default register
+export default Register
 

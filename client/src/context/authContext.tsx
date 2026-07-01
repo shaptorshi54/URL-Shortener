@@ -1,4 +1,4 @@
-import { createContext, type ReactNode,useContext,useEffect,useState } from 'react'
+import { createContext, type ReactNode, useContext, useState } from 'react'
 
 //structure of the logged-in user
 interface User{
@@ -16,20 +16,13 @@ interface AuthContextType{
 const AuthContext = createContext<AuthContextType|undefined>(undefined);
 
 export const AuthProvider=({children}:{children:ReactNode})=>{
-    const [user, setUser] = useState<User|null>(null);
+    const [user, setUser] = useState<User|null>(()=>{
+        const storedUser = localStorage.getItem("user");
+        return storedUser ? JSON.parse(storedUser) : null;
+    });
     const [token,setToken] = useState<string|null>(()=>{
         return localStorage.getItem('token');
     });
-
-    useEffect(() => {
-      const storedToken = localStorage.getItem("token");
-      const storedUser = localStorage.getItem("user");
-
-      if(storedToken && storedUser){
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      }
-    }, []);
 
     const login = (token:string,user:User)=>{
         setToken(token);
@@ -52,6 +45,7 @@ export const AuthProvider=({children}:{children:ReactNode})=>{
     
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth =()=>{
     const context = useContext(AuthContext);
 

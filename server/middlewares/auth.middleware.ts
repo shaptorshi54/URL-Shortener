@@ -1,6 +1,6 @@
 
 //protection from unknown route entry
-import {Request,Response,NextFunction} from 'express'
+import type {Request,Response,NextFunction} from 'express'
 import jwt from 'jsonwebtoken';
 
 //for type safety in the compile time

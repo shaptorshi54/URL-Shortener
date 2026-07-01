@@ -20,6 +20,14 @@ const Dashboard = () => {
   const [modalMessage, setModalMessage] = useState('Create your account to save your shortened links permanently')
   const [error, setError] = useState<string | null>(null);
 
+  const fetchUrl = async () => {
+    const response = await api.get('/url', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+
+    setUrls(response.data.data);
+  }
+
   useEffect(() => {
     if (token) {
       fetchUrl();
@@ -27,6 +35,7 @@ const Dashboard = () => {
     else {
       setUrls([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
   }, [token])
   useEffect(() => {
     if (!error) return;
@@ -37,14 +46,6 @@ const Dashboard = () => {
 
     return () => clearTimeout(timer);
   }, [error]);
-
-  const fetchUrl = async () => {
-    const response = await api.get('/url', {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-
-    setUrls(response.data.data);
-  }
   const createUrl = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -69,8 +70,9 @@ const Dashboard = () => {
         setUrls((prevUrls) => [...prevUrls, newUrl]);
       }
 
-    } catch (error: any) {
-      setError("Failed to shorten the URL. Please try again.");
+    } catch (error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      setError(err.response?.data?.message || "Failed to shorten the URL. Please try again.");
     }
 
   }
@@ -96,7 +98,7 @@ const Dashboard = () => {
         prevUrls.filter((url) => url._id !== id)
       )
     } catch (error) {
-      setError("Unable to delete the link! Please try again")
+      console.log(error);
     }
   }
   return (
